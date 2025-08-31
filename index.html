@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Lead Tracker - RecruitPro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Custom Properties for theming and consistency */
+        :root {
+            --primary-color: #3B82F6;
+            --primary-hover-color: #2563EB;
+            --background-color: #F3F4F6;
+            --card-background-color: #FFFFFF;
+            --text-color: #1F2937;
+            --text-muted-color: #6B7280;
+            --border-color: #E5E7EB;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --border-radius: 0.5rem;
+            --spacing-unit: 1rem;
+            --urgent-color: #EF4444;
+            --high-color: #F97316;
+            --medium-color: #3B82F6;
+            --low-color: #6B7280;
+            --online-color: #22C55E;
+            --in-meeting-color: #F59E0B;
+            --away-color: #6B7280;
+        }
+
+        /* Basic Reset and Body Styling */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            font-size: 16px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Main Application Layout */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: var(--card-background-color);
+            border-right: 1px solid var(--border-color);
+            padding: calc(var(--spacing-unit) * 1.5);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: calc(var(--spacing-unit) * 2);
+        }
+
+        .sidebar-header .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .sidebar-header .logo-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .sidebar-nav ul {
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            border-radius: 0.375rem;
+            text-decoration: none;
+            color: var(--text-muted-color);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        
+        .sidebar-nav a .icon {
+            margin-right: 0.75rem;
+            font-size: 1.25rem;
+        }
+
+        .sidebar-nav a:hover {
+            background-color: var(--background-color);
+            color: var(--text-color);
+        }
+
+        .sidebar-nav a.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .main-content {
+            flex-grow: 1;
+            padding: calc(var(--spacing-unit) * 2);
+            overflow-y: auto;
+        }
+
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: calc(var(--spacing-unit) * 2);
+        }
+
+        .main-header h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+        }
+        
+        .main-header .back-button {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            transition: background-color 0.2s;
+        }
+
+        .main-header .back-button:hover {
+            background-color: #DBEAFE;
+        }
+
+        /* Card styles */
+        .card {
+            background-color: var(--card-background-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: calc(var(--spacing-unit) * 1.5);
+            margin-bottom: calc(var(--spacing-unit) * 1.5);
+        }
+
+        /* Button styles */
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border: none;
+            border-radius: 0.375rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover-color);
+        }
+        
+        .btn-secondary {
+            background-color: var(--card-background-color);
+            color: var(--text-muted-color);
+            border: 1px solid var(--border-color);
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--background-color);
+            border-color: #D1D5DB;
+        }
+
+        /* Form elements */
+        .form-group {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .form-group .icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted-color);
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 0.625rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.375rem;
+            background-color: var(--card-background-color);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+        }
+        
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .form-input[type="search"] {
+            padding-left: 2.5rem;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        
+        /* Table styles */
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        .leads-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .leads-table th, .leads-table td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        .leads-table th {
+            font-weight: 600;
+            color: var(--text-muted-color);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+        }
+        
+        .leads-table tbody tr:hover {
+            background-color: var(--background-color);
+        }
+
+        .company-link {
+            font-weight: 600;
+            color: var(--primary-color);
+            cursor: pointer;
+            text-decoration: none;
+        }
+        
+        .company-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Priority Badge */
+        .priority-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+        
+        .priority-badge[data-priority="urgent"] { background-color: #FEE2E2; color: #B91C1C; }
+        .priority-badge[data-priority="high"] { background-color: #FFEDD5; color: #9A3412; }
+        .priority-badge[data-priority="medium"] { background-color: #DBEAFE; color: #1E40AF; }
+        .priority-badge[data-priority="low"] { background-color: #F3F4F6; color: #4B5563; }
+
+        /* Page specific styles */
+        .page { display: none; }
+        .page.active { display: block; }
+        
+        /* All Leads Page */
+        .filter-bar {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: var(--spacing-unit);
+            align-items: center;
+        }
+        
+        .results-counter {
+            margin-top: var(--spacing-unit);
+            color: var(--text-muted-color);
+            font-size: 0.875rem;
+        }
+        
+        /* Command Center Page */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-unit);
+        }
+        
+        .stat-card {
+            padding: var(--spacing-unit);
+            text-align: center;
+        }
+        
+        .stat-card .value {
+            font-size: 2.25rem;
+            font-weight: 700;
+        }
+        
+        .stat-card .label {
+            color: var(--text-muted-color);
+            font-size: 0.875rem;
+        }
+        
+        .collapsible-section .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            padding: var(--spacing-unit) 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .collapsible-section .section-header h3 { font-size: 1.25rem; }
+        .collapsible-section .section-header .toggle-icon { transition: transform 0.3s; }
+        .collapsible-section .section-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+            padding-top: 0;
+        }
+        .collapsible-section.open .section-content {
+            max-height: 1000px; /* Arbitrary large value */
+            padding-top: var(--spacing-unit);
+        }
+        .collapsible-section.open .toggle-icon { transform: rotate(180deg); }
+        
+        .activity-feed-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 0.75rem 0;
+        }
+        
+        .activity-feed-item .icon {
+            font-size: 1.25rem;
+            width: 32px;
+            height: 32px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background-color: var(--background-color);
+        }
+
+        .command-settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-unit);
+        }
+        
+        .command-settings-grid label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Team Overview & Settings Page */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--spacing-unit);
+        }
+        
+        .salesperson-card {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+        
+        .salesperson-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        
+        .salesperson-card .header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1.25rem;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+        
+        .status-indicator[data-status="online"] { background-color: var(--online-color); }
+        .status-indicator[data-status="in-meeting"] { background-color: var(--in-meeting-color); }
+        .status-indicator[data-status="away"] { background-color: var(--away-color); }
+        
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background-color: var(--background-color);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary-color);
+            border-radius: 4px;
+            transition: width 0.5s ease-in-out;
+        }
+        
+        .card-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.875rem;
+        }
+        
+        /* Lead Detail View */
+        .lead-detail-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: calc(var(--spacing-unit) * 2);
+        }
+        
+        .lead-info-item {
+            margin-bottom: 1rem;
+        }
+        
+        .lead-info-item .label {
+            font-weight: 600;
+            color: var(--text-muted-color);
+            margin-bottom: 0.25rem;
+        }
+        
+        .notes-box {
+            background-color: var(--background-color);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            border-radius: 0.375rem;
+        }
+        
+        .activity-timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+        
+        .activity-timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: var(--border-color);
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        
+        .timeline-item .icon {
+            position: absolute;
+            left: -2rem;
+            top: 0;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: var(--card-background-color);
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+        }
+        
+        .timeline-item .content .meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .timeline-item .content .meta .timestamp {
+            font-size: 0.875rem;
+            color: var(--text-muted-color);
+        }
+        
+        .timeline-item .details {
+            background-color: var(--background-color);
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        .modal-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background-color: var(--card-background-color);
+            padding: calc(var(--spacing-unit) * 2);
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            transform: scale(0.95);
+            transition: transform 0.3s;
+        }
+        
+        .modal-overlay.visible .modal-content {
+            transform: scale(1);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .modal-header h2 {
+            font-size: 1.5rem;
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                transform: translateX(-100%);
+                z-index: 1000;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                width: 100%;
+            }
+            .menu-toggle {
+                display: block;
+                position: fixed;
+                top: 1rem;
+                left: 1rem;
+                z-index: 1001;
+                background: var(--card-background-color);
+                border: 1px solid var(--border-color);
+                border-radius: 50%;
+                width: 40px;
+                height: 40px;
+                cursor: pointer;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .lead-detail-grid {
+                grid-template-columns: 1fr 1.5fr;
+            }
+            .modal-form-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 1rem;
+            }
+        }
+        
+        @media (max-width: 767px) {
+            .filter-bar {
+                grid-template-columns: 1fr;
+            }
+            .main-header h1 {
+                font-size: 1.5rem;
+            }
+        }
+        
+        .menu-toggle { display: none; }
+
+        /* Error Message Styling */
+        .error-message {
+            background-color: #fee;
+            border: 1px solid #f88;
+            color: #c00;
+            padding: 0.75rem;
+            border-radius: 4px;
+            margin-top: 1rem;
+            font-size: 0.875rem;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <span class="logo">RP</span>
+                <span class="logo-text">RecruitPro</span>
+            </div>
+            <div class="sidebar-nav">
+                <ul>
+                    <li data-role="sales_rep"><a href="#" data-page="my-portal" class="nav-link"><span class="icon">👤</span> My Portal</a></li>
+                    <li><a href="#" data-page="all-leads" class="nav-link active"><span class="icon">🗂️</span> All Leads</a></li>
+                    <li data-role="director"><a href="#" data-page="command-center" class="nav-link"><span class="icon">📊</span> Command Center</a></li>
+                    <li data-role="director"><a href="#" data-page="team-overview" class="nav-link"><span class="icon">👥</span> Team Overview</a></li>
+                    <li><a href="#" data-page="analytics" class="nav-link"><span class="icon">📈</span> Analytics</a></li>
+                    <li><a href="#" data-page="settings" class="nav-link"><span class="icon">⚙️</span> Settings</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <button class="menu-toggle" id="menu-toggle">☰</button>
+            <header class="main-header" id="main-header">
+                <div id="header-dynamic-content" style="flex-grow: 1;">
+                    <!-- Header title and buttons are rendered here by JS -->
+                </div>
+                <div class="user-nav" id="user-nav" style="display: none; align-items: center; gap: 1rem;">
+                    <span id="current-user-name" style="color: var(--text-color);"></span>
+                    <button id="logout-btn" class="btn btn-secondary" style="padding: 0.5rem 1rem;">Logout</button>
+                </div>
+            </header>
+
+            <div id="page-content">
+                <!-- My Portal Page (for Sales Reps) -->
+                <div id="my-portal-page" class="page">
+                    <!-- Content will be dynamically generated by renderMyPortalPage() -->
+                </div>
+
+                <!-- All Leads Page -->
+                <div id="all-leads-page" class="page active">
+                    <div class="card">
+                        <div class="filter-bar">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <span class="icon">🔍</span>
+                                <input type="search" id="search-input" class="form-input" placeholder="Search by company, contact, stage...">
+                            </div>
+                            <select id="priority-filter" class="form-select">
+                                <option value="all">All Priorities</option>
+                                <option value="urgent">Urgent</option>
+                                <option value="high">High</option>
+                                <option value="medium">Medium</option>
+                                <option value="low">Low</option>
+                            </select>
+                            <button id="clear-filters-btn" class="btn btn-secondary" style="display: none;">Clear Filters</button>
+                        </div>
+                        <div id="results-counter" class="results-counter"></div>
+                    </div>
+                    <div class="card">
+                        <div class="table-container">
+                            <table class="leads-table">
+                                <thead>
+                                    <tr>
+                                        <th>Company</th>
+                                        <th>Contact</th>
+                                        <th>Stage</th>
+                                        <th>Salesperson</th>
+                                        <th>Priority</th>
+                                        <th>Last Contact</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="leads-table-body">
+                                    <!-- Lead rows are dynamically generated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Command Center Page -->
+                <div id="command-center-page" class="page">
+                    <!-- Content will be dynamically generated -->
+                </div>
+
+                <!-- Team Overview Page -->
+                <div id="team-overview-page" class="page">
+                    <!-- Content will be dynamically generated -->
+                </div>
+                
+                <!-- Individual Salesperson Detail Page (for Directors) -->
+                <div id="salesperson-detail-page" class="page">
+                    <!-- Content will be dynamically generated -->
+                </div>
+                
+                <!-- Lead Detail Page -->
+                <div id="lead-detail-page" class="page">
+                    <!-- Content will be dynamically generated -->
+                </div>
+
+                <!-- Analytics Page (Placeholder) -->
+                <div id="analytics-page" class="page">
+                     <!-- Content will be dynamically generated -->
+                </div>
+
+                <!-- Settings Page -->
+                <div id="settings-page" class="page">
+                    <!-- Content will be dynamically generated -->
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="login-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Login to SalesTracker Pro</h2>
+            </div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" class="form-input" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Login</button>
+                    <button type="button" id="show-register-btn" class="btn btn-secondary">New User? Register</button>
+                </div>
+            </form>
+            <div id="login-error" class="error-message" style="display: none;"></div>
+        </div>
+    </div>
+
+    <div id="register-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Register for SalesTracker Pro</h2>
+            </div>
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="register-name">Full Name</label>
+                    <input type="text" id="register-name" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-email">Email</label>
+                    <input type="email" id="register-email" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Password</label>
+                    <input type="password" id="register-password" class="form-input" minlength="8" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-role">Role</label>
+                    <select id="register-role" class="form-select" required>
+                        <option value="">Select Role</option>
+                        <option value="sales_rep">Sales Representative</option>
+                        <option value="director">Director</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Register</button>
+                    <button type="button" id="show-login-btn" class="btn btn-secondary">Have Account? Login</button>
+                </div>
+            </form>
+            <div id="register-error" class="error-message" style="display: none;"></div>
+        </div>
+    </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
+<script>
+    // =================================================================================
+    // IMPORTANT: PLEASE PASTE YOUR SUPABASE PUBLIC ANON KEY BELOW
+    // =================================================================================
+    const supabaseUrl = 'https://argohdrvmpjgiuxrouno.supabase.co';
+    const supabaseKey = 'PASTE_YOUR_PUBLIC_ANON_KEY_HERE';
+    // =================================================================================
+
+    if (typeof window.supabase === 'undefined') {
+        console.error('❌ Supabase library not loaded!')
+        throw new Error('Supabase library not available')
+    }
+    const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+    // Global state
+    let currentUser = null;
+    let leadsData = []; // Will be fetched from Supabase
+    let teamData = []; // Will be fetched from Supabase
+    const appState = { currentPage: 'all-leads', history: [] };
+    
+    // --- AUTHENTICATION & SESSION MANAGEMENT ---
+    
+    supabase.auth.onAuthStateChange(async (event, session) => {
+        let userProfile = null;
+        if (session) {
+            const { data, error } = await supabase
+                .from('users')
+                .select('*')
+                .eq('user_id', session.user.id)
+                .single();
+            if (error) {
+                console.error('Error fetching user profile:', error);
+            } else {
+                userProfile = data;
+            }
+        }
+        currentUser = userProfile;
+        updateUIForUser();
+        if (event === 'SIGNED_IN') {
+            await fetchData();
+            navigateToDashboard();
+        }
+    });
+
+    async function checkInitialSession() {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session) {
+            const { data, error } = await supabase
+                .from('users')
+                .select('*')
+                .eq('user_id', session.user.id)
+                .single();
+            if (data) currentUser = data;
+            await fetchData();
+            updateUIForUser();
+            navigateToDashboard();
+        } else {
+            updateUIForUser();
+            // If not logged in, show the main leads page content behind the modal
+            navigateTo('all-leads');
+        }
+    }
+
+    async function fetchData() {
+        // In a real app, you'd fetch based on roles here.
+        // For now, we fetch everything for simplicity of the placeholder data.
+        const { data: leads, error: leadsError } = await supabase.from('leads').select('*');
+        if (leads) leadsData = leads;
+        else if (leadsError) console.error("Error fetching leads:", leadsError);
+
+
+        const { data: team, error: teamError } = await supabase.from('users').select('*');
+        if (team) teamData = team;
+        else if(teamError) console.error("Error fetching team data:", teamError);
+    }
+
+    function navigateToDashboard() {
+        if (!currentUser) return;
+        if (currentUser.role === 'director') {
+            navigateTo('command-center');
+        } else if (currentUser.role === 'sales_rep') {
+            navigateTo('my-portal');
+        }
+    }
+
+    async function handleLogin(email, password) {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) {
+            document.getElementById('login-error').textContent = error.message;
+            document.getElementById('login-error').style.display = 'block';
+        }
+    }
+
+    async function handleRegister(name, email, password, role) {
+        const { data, error } = await supabase.auth.signUp({ email, password });
+        if (error) {
+            document.getElementById('register-error').textContent = error.message;
+            document.getElementById('register-error').style.display = 'block';
+            return;
+        }
+        if (data.user) {
+            const { error: profileError } = await supabase
+                .from('users')
+                .insert([{ user_id: data.user.id, name, email, role }]);
+            if (profileError) {
+                document.getElementById('register-error').textContent = profileError.message;
+                document.getElementById('register-error').style.display = 'block';
+            } else {
+                alert('Registration successful! Please log in.');
+                showLoginModal();
+            }
+        }
+    }
+
+    async function handleLogout() {
+        await supabase.auth.signOut();
+        currentUser = null;
+        leadsData = [];
+        teamData = [];
+        updateUIForUser();
+        navigateTo('all-leads'); // Go to a neutral page after logout
+    }
+
+    function updateUIForUser() {
+        const userNav = document.getElementById('user-nav');
+        if (currentUser) {
+            userNav.style.display = 'flex';
+            document.getElementById('current-user-name').textContent = `Welcome, ${currentUser.name}`;
+            hideAuthModals();
+        } else {
+            userNav.style.display = 'none';
+            showLoginModal();
+        }
+        updateNavForRole(currentUser ? currentUser.role : null);
+    }
+
+    function updateNavForRole(role) {
+        document.querySelectorAll('[data-role]').forEach(el => {
+            el.style.display = 'none';
+        });
+
+        if (role === 'director') {
+            document.querySelectorAll('[data-role="director"]').forEach(el => {
+                el.style.display = ''; // Or 'list-item' if it's a list
+            });
+        } else if (role === 'sales_rep') {
+            document.querySelectorAll('[data-role="sales_rep"]').forEach(el => {
+                el.style.display = '';
+            });
+        }
+    }
+    
+    function showLoginModal() {
+        document.getElementById('login-modal').classList.add('visible');
+        document.getElementById('register-modal').classList.remove('visible');
+    }
+
+    function showRegisterModal() {
+        document.getElementById('register-modal').classList.add('visible');
+        document.getElementById('login-modal').classList.remove('visible');
+    }
+
+    function hideAuthModals() {
+        document.getElementById('login-modal').classList.remove('visible');
+        document.getElementById('register-modal').classList.remove('visible');
+    }
+
+    // --- RENDER FUNCTIONS ---
+    function renderHeader() {
+        const headerDynamicContent = document.getElementById('header-dynamic-content');
+        if (!headerDynamicContent) return;
+
+        let title = '';
+        switch (appState.currentPage) {
+            case 'my-portal': title = 'My Portal'; break;
+            case 'all-leads': title = 'Sales Lead Database'; break;
+            case 'command-center': title = 'Command Center'; break;
+            case 'team-overview': title = 'Team Overview'; break;
+            case 'analytics': title = 'Analytics'; break;
+            case 'settings': title = 'Settings'; break;
+            default: title = 'RecruitPro';
+        }
+        headerDynamicContent.innerHTML = `<h1>${title}</h1>`;
+    }
+
+    function renderPlaceholderPage(pageId, message) {
+        const pageContainer = document.getElementById(`${pageId}-page`);
+        if (pageContainer) {
+            pageContainer.innerHTML = `
+                <div class="card" style="text-align: center; padding: 4rem;">
+                    <h2>${message.title}</h2>
+                    <p style="color: var(--text-muted-color);">${message.body}</p>
+                </div>
+            `;
+        }
+    }
+
+    function renderAllLeadsPage() {
+        const tableBody = document.getElementById('leads-table-body');
+        const resultsCounter = document.getElementById('results-counter');
+
+        if (!tableBody || !resultsCounter) return;
+
+        const filteredLeads = leadsData;
+
+        tableBody.innerHTML = filteredLeads.map(lead => {
+            const salesperson = teamData.find(t => t.user_id === lead.salesperson_id);
+            const isOwner = currentUser && lead.salesperson_id === currentUser.user_id;
+            const canEdit = currentUser && (currentUser.role === 'director' || isOwner);
+
+            return `
+                <tr>
+                    <td><a href="#" class="company-link" data-lead-id="${lead.id}">${lead.company || ''}</a></td>
+                    <td>${lead.contact || ''}</td>
+                    <td>${lead.stage || ''}</td>
+                    <td>${salesperson ? salesperson.name : 'Unassigned'}</td>
+                    <td><span class="priority-badge" data-priority="${lead.priority || 'low'}">${lead.priority || 'low'}</span></td>
+                    <td>${lead.last_contact || 'N/A'}</td>
+                    <td>
+                        ${canEdit ? `<button class="btn btn-secondary" style="padding: 0.25rem 0.5rem;">✏️</button>` : ''}
+                    </td>
+                </tr>
+            `;
+        }).join('');
+        
+        resultsCounter.textContent = `${filteredLeads.length} of ${leadsData.length} leads shown`;
+    }
+
+    function renderMyPortalPage() {
+        const pageContainer = document.getElementById('my-portal-page');
+        if (!currentUser || !pageContainer) return;
+
+        const myLeads = leadsData.filter(lead => lead.salesperson_id === currentUser.user_id);
+
+        pageContainer.innerHTML = `
+            <div class="stats-grid">
+                <div class="card stat-card"><div class="value">${myLeads.length}</div><div class="label">My Total Leads</div></div>
+                <div class="card stat-card"><div class="value">${myLeads.filter(l => l.priority === 'urgent').length}</div><div class="label">Urgent Leads</div></div>
+                <div class="card stat-card"><div class="value">0</div><div class="label">Calls Today</div></div>
+                <div class="card stat-card"><div class="value">0%</div><div class="label">Conversion %</div></div>
+            </div>
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3>My Assigned Leads</h3>
+                    <button class="btn btn-primary">+ Add New Lead</button>
+                </div>
+                <div class="table-container">
+                    <table class="leads-table">
+                        <thead>
+                            <tr>
+                                <th>Company</th>
+                                <th>Contact</th>
+                                <th>Stage</th>
+                                <th>Priority</th>
+                                <th>Last Contact</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${myLeads.map(lead => `
+                                <tr>
+                                    <td><a href="#" class="company-link" data-lead-id="${lead.id}">${lead.company}</a></td>
+                                    <td>${lead.contact}</td>
+                                    <td>${lead.stage}</td>
+                                    <td><span class="priority-badge" data-priority="${lead.priority}">${lead.priority}</span></td>
+                                    <td>${lead.last_contact}</td>
+                                    <td><button class="btn btn-secondary" style="padding: 0.25rem 0.5rem;">✏️</button></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+
+    // --- NAVIGATION ---
+    function navigateTo(pageId) {
+        appState.currentPage = pageId;
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        const targetPage = document.getElementById(`${pageId}-page`);
+        if (targetPage) {
+            targetPage.classList.add('active');
+        } else {
+            console.error(`Page not found: ${pageId}-page`);
+            return;
+        }
+
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.classList.toggle('active', link.dataset.page === pageId);
+        });
+        
+        renderHeader();
+        
+        switch (pageId) {
+            case 'all-leads':
+                renderAllLeadsPage();
+                break;
+            case 'my-portal':
+                renderMyPortalPage();
+                break;
+            case 'command-center':
+                renderPlaceholderPage('command-center', {title: 'Command Center', body: 'This page is for director-level oversight and is currently under construction.'});
+                break;
+            case 'team-overview':
+                 renderPlaceholderPage('team-overview', {title: 'Team Overview', body: 'This page for director-level team management is currently under construction.'});
+                break;
+            case 'analytics':
+                 renderPlaceholderPage('analytics', {title: 'Analytics', body: 'This page is under construction.'});
+                break;
+            case 'settings':
+                renderPlaceholderPage('settings', {title: 'Settings', body: 'This page is under construction.'});
+                break;
+        }
+    }
+
+    // --- INITIALIZATION ---
+    document.addEventListener('DOMContentLoaded', () => {
+        checkInitialSession();
+
+        // Basic event listeners
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            handleLogin(document.getElementById('login-email').value, document.getElementById('login-password').value);
+        });
+
+        document.getElementById('register-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            handleRegister(
+                document.getElementById('register-name').value,
+                document.getElementById('register-email').value,
+                document.getElementById('register-password').value,
+                document.getElementById('register-role').value
+            );
+        });
+        
+        document.getElementById('show-register-btn').addEventListener('click', showRegisterModal);
+        document.getElementById('show-login-btn').addEventListener('click', showLoginModal);
+        document.getElementById('logout-btn').addEventListener('click', handleLogout);
+
+        document.querySelector('.sidebar-nav').addEventListener('click', (e) => {
+            const link = e.target.closest('a');
+            if (link && link.dataset.page) {
+                e.preventDefault();
+                navigateTo(link.dataset.page);
+            }
+        });
+    });
+
+</script>
+</body>
+</html>
+
